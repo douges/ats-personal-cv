@@ -71,6 +71,15 @@
         <header class="topbar">
           <div class="breadcrumb"><span>Meu espaço</span><span class="crumb-slash">/</span><strong id="page-title">Visão geral</strong></div>
           <div class="topbar-actions">
+            <div class="theme-control">
+              <label id="theme-control-label" for="theme-range">Tema</label>
+              <div class="theme-slider-row">
+                <span aria-hidden="true">☀</span>
+                <input id="theme-range" type="range" min="0" max="2" step="1" value="0" aria-valuetext="Branco" />
+                <span aria-hidden="true">☾</span>
+                <span id="theme-mode-label" class="theme-mode-label">Branco</span>
+              </div>
+            </div>
             <button class="icon-button notification-button" type="button" aria-label="Notificações">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
@@ -135,10 +144,10 @@
               <div class="status-pills"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
             </article>
             <article class="stat-card">
-              <div class="stat-top"><span class="stat-icon icon-mint">✳</span><span class="stat-change">+12% este mês</span></div>
-              <p class="stat-label">Perfil profissional</p>
-              <div class="stat-value"><strong>78<span class="value-percent">%</span></strong><span>bem posicionado</span></div>
-              <div class="progress-track"><span style="width: 78%"></span></div>
+              <div class="stat-top"><span class="stat-icon icon-mint">✳</span><span class="stat-note">preenchimento</span></div>
+              <p class="stat-label">Checklist do perfil</p>
+              <div class="stat-value"><strong id="dashboard-profile-completion">4/4</strong><span>itens completos</span></div>
+              <div class="progress-track" role="progressbar" aria-label="Itens do checklist do perfil preenchidos" aria-valuemin="0" aria-valuemax="4" aria-valuenow="4"><span></span></div>
             </article>
           </div>
 
@@ -206,6 +215,35 @@
             <h1>Seu currículo, do seu jeito<span class="period">.</span></h1>
             <p>Organize suas conquistas uma vez e adapte a cada oportunidade — sem perder a sua verdade.</p>
           </div>
+          <section class="panel resume-import-card" aria-labelledby="resume-import-title">
+            <div class="resume-import-top">
+              <span class="download-icon import-icon" aria-hidden="true">↑</span>
+              <div>
+                <h2 id="resume-import-title">Comece pelo currículo que você já tem</h2>
+                <p>Importe PDF, DOCX, TXT ou JSON Resume. O arquivo é processado no navegador e não é enviado para um servidor.</p>
+              </div>
+              <button id="choose-resume-file" class="button button-soft" type="button">Escolher arquivo</button>
+              <input id="resume-file" type="file" accept=".pdf,.docx,.txt,.md,.json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,application/json" hidden />
+            </div>
+            <div id="import-status" class="import-status" role="status" aria-live="polite"></div>
+            <section id="import-review" class="import-review" aria-label="Revisar dados extraídos do currículo" hidden>
+              <div class="panel-heading">
+                <div><h3>Revise antes de aplicar</h3><p>Os campos são sugestões extraídas. Marque e edite somente o que deseja importar.</p></div>
+                <span id="import-file-name" class="saved-label"></span>
+              </div>
+              <div class="import-fields">
+                <label><span class="import-field-title"><input type="checkbox" data-import-field="name" /> Nome</span><input id="import-name" type="text" /></label>
+                <label><span class="import-field-title"><input type="checkbox" data-import-field="targetRole" /> Cargo ou objetivo</span><input id="import-target-role" type="text" /></label>
+                <label><span class="import-field-title"><input type="checkbox" data-import-field="summary" /> Resumo</span><textarea id="import-summary" rows="3"></textarea></label>
+                <label><span class="import-field-title"><input type="checkbox" data-import-field="skills" /> Competências</span><textarea id="import-skills" rows="3"></textarea></label>
+                <label class="import-experience"><span class="import-field-title"><input type="checkbox" data-import-field="experience" /> Experiência</span><textarea id="import-experience" rows="5"></textarea></label>
+              </div>
+              <div class="import-actions">
+                <span>Aplicar os dados não salva o perfil. Você ainda revisa e confirma em “Salvar meu perfil”.</span>
+                <div><button id="cancel-resume-import" class="button button-soft" type="button">Cancelar</button><button id="apply-resume-import" class="button button-primary" type="button">Aplicar selecionados</button></div>
+              </div>
+            </section>
+          </section>
           <div class="resume-layout">
             <div class="resume-editor panel">
               <div class="panel-heading"><div><h2>Perfil profissional</h2><p>Estas informações alimentam seus currículos personalizados.</p></div><span class="saved-label" id="saved-label">Salvo neste dispositivo</span></div>
@@ -221,12 +259,14 @@ Criei e documentei um design system usado por 4 squads.</textarea></label>
             </div>
             <aside class="resume-side">
               <div class="panel resume-quality">
-                <div class="quality-ring"><span>78<small>%</small></span></div>
-                <h3>Uma base consistente.</h3>
-                <p>Veja melhorias práticas — a porcentagem não representa uma pontuação oficial de ATS.</p>
-                <div class="quality-check"><span>✓</span> Experiências com resultados mensuráveis</div>
-                <div class="quality-check"><span>✓</span> Habilidades relacionadas ao cargo-alvo</div>
-                <div class="quality-check quality-pending"><span>＋</span> Adicionar link para portfólio</div>
+                <div class="quality-ring" role="progressbar" aria-label="Itens do checklist do perfil preenchidos" aria-valuemin="0" aria-valuemax="4" aria-valuenow="4"><span id="profile-completion">4<small>/4</small></span></div>
+                <h3 id="profile-quality-heading">Perfil organizado.</h3>
+                <p id="profile-quality-copy">Checklist de preenchimento do seu perfil — não é pontuação ATS nem previsão de contratação.</p>
+                <div class="quality-check" data-quality="identity"><span>✓</span> Nome e cargo desejado</div>
+                <div class="quality-check" data-quality="summary"><span>✓</span> Resumo profissional</div>
+                <div class="quality-check" data-quality="skills"><span>✓</span> Competências</div>
+                <div class="quality-check" data-quality="experience"><span>✓</span> Experiência profissional</div>
+                <div class="quality-check quality-pending"><span>i</span> Confira se resultados e números são verdadeiros</div>
               </div>
               <div class="panel resume-download">
                 <span class="download-icon">⇩</span><div><strong>Leve seu currículo com você</strong><p>Baixe em um formato simples e fácil de ler.</p></div>

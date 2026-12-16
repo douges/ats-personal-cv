@@ -1,12 +1,18 @@
 import { initialProfile, jobs } from "./data.js";
 import { searchJobs } from "./matching.js";
+import { readResumeFile } from "./resume-import.js";
 import { readStored, writeStored } from "./storage.js";
 
+const THEME_MODES = ["white", "gray", "dark"];
+const THEME_LABELS = { white: "Branco", gray: "Cinza", dark: "Escuro" };
 const storageNotice = { failed: false };
 
 function loadStored(key, fallback) {
   try {
     const stored = readStored(key, fallback);
+    if (key === "theme" && !THEME_MODES.includes(stored)) {
+      throw new TypeError("O tema salvo tem um valor inválido.");
+    }
     if (key === "savedJobs" && !Array.isArray(stored)) {
       throw new TypeError("A lista de vagas salvas tem um formato inválido.");
     }
@@ -27,6 +33,7 @@ function loadStored(key, fallback) {
 
 const profile = loadStored("profile", initialProfile);
 const savedJobs = new Set(loadStored("savedJobs", []));
+const savedTheme = loadStored("theme", "white");
 const routeTitles = {
   inicio: "Visão geral",
   vagas: "Encontrar vagas",
@@ -39,6 +46,14 @@ let toastTimeout;
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+function applyTheme(theme) {
+  const themeIndex = THEME_MODES.indexOf(theme);
+  document.documentElement.dataset.theme = theme;
+  $("#theme-range").value = String(themeIndex);
+  $("#theme-range").setAttribute("aria-valuetext", THEME_LABELS[theme]);
+  $("#theme-mode-label").textContent = THEME_LABELS[theme];
+}
 
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, (character) => {
@@ -166,6 +181,130 @@ function populateProfileForm() {
   form.elements.experience.value = profile.experience;
 }
 
+function updateProfileQuality(source = profile) {
+  const checks = {
+    identity: Boolean(source.name.trim() && source.targetRole.trim()),
+    summary: Boolean(source.summary.trim()),
+    skills: source.skills.length > 0,
+    experience: Boolean(source.experience.trim()),
+  };
+  const complete = Object.values(checks).filter(Boolean).length;
+  const completionPercentage = (complete / Object.keys(checks).length) * 100;
+  $("#profile-completion").innerHTML = `${complete}<small>/4</small>`;
+  $("#dashboard-profile-completion").textContent = `${complete}/4`;
+  $(".quality-ring").setAttribute("aria-valuenow", complete);
+  $(".progress-track").setAttribute("aria-valuenow", complete);
+  $(".progress-track span").style.width = `${completionPercentage}%`;
+  document.documentElement.style.setProperty("--profile-completion", `${completionPercentage}%`);
+  $("#profile-quality-heading").textContent =
+    complete === 4 ? "Perfil organizado." : "Há campos para completar.";
+  $("#profile-quality-copy").textContent =
+    "Checklist de preenchimento do seu perfil — não é pontuação ATS nem previsão de contratação.";
+
+  Object.entries(checks).forEach(([field, isComplete]) => {
+    const item = $(`[data-quality="${field}"]`);
+    item.classList.toggle("quality-pending", !isComplete);
+    item.querySelector("span").textContent = isComplete ? "✓" : "＋";
+  });
+}
+
+let pendingResumeImport;
+
+function stageResumeImport(file) {
+  $("#import-review").hidden = true;
+  $("#import-status").textContent = `Lendo ${file.name} neste navegador...`;
+
+  readResumeFile(file)
+    .then((result) => {
+      pendingResumeImport = result;
+      const values = {
+        name: result.name,
+        targetRole: result.targetRole,
+        summary: result.summary,
+        skills: result.skills.join(", "),
+        experience: result.experience,
+      };
+      const inputIds = {
+        name: "import-name",
+        targetRole: "import-target-role",
+        summary: "import-summary",
+        skills: "import-skills",
+        experience: "import-experience",
+      };
+
+      Object.entries(values).forEach(([field, value]) => {
+        $(`#${inputIds[field]}`).value = value;
+        const checkbox = $(`[data-import-field="${field}"]`);
+        checkbox.checked = Boolean(value);
+        checkbox.disabled = !value;
+      });
+
+      $("#import-file-name").textContent = file.name;
+      $("#import-review").hidden = false;
+      $("#import-status").textContent =
+        "Leitura concluída. Revise as sugestões e escolha os campos que deseja aplicar.";
+    })
+    .catch((error) => {
+      console.error("Não foi possível importar o currículo.", error);
+      $("#import-status").textContent = error.message || "Não foi possível ler este arquivo.";
+      $("#import-review").hidden = true;
+    });
+}
+
+function applyResumeImport() {
+  if (!pendingResumeImport) {
+    toast("Importe um currículo antes de aplicar os campos.");
+    return;
+  }
+
+  const form = $("#profile-form");
+  const fieldMapping = {
+    name: form.elements.name,
+    targetRole: form.elements.targetRole,
+    summary: form.elements.summary,
+    skills: form.elements.skills,
+    experience: form.elements.experience,
+  };
+  const selectedFields = $$("[data-import-field]:checked");
+  if (selectedFields.length === 0) {
+    toast("Marque pelo menos um campo para aplicar.");
+    return;
+  }
+
+  selectedFields.forEach((checkbox) => {
+    const field = checkbox.dataset.importField;
+    const inputId = {
+      name: "import-name",
+      targetRole: "import-target-role",
+      summary: "import-summary",
+      skills: "import-skills",
+      experience: "import-experience",
+    }[field];
+    let value = $(`#${inputId}`).value.trim();
+    if (field === "skills") {
+      value = value
+        .split(/[,\n;•|]/)
+        .map((skill) => skill.trim())
+        .filter(Boolean)
+        .join(", ");
+    }
+    if (value) fieldMapping[field].value = value;
+  });
+
+  updateProfileQuality({
+    name: form.elements.name.value,
+    targetRole: form.elements.targetRole.value,
+    summary: form.elements.summary.value,
+    skills: form.elements.skills.value.split(",").filter((skill) => skill.trim()),
+    experience: form.elements.experience.value,
+  });
+  $("#import-review").hidden = true;
+  $("#import-status").textContent =
+    "Campos aplicados ao formulário. Confira as informações e salve seu perfil para mantê-las.";
+  toast("Campos importados para revisão. Salve o perfil para confirmar.");
+  pendingResumeImport = undefined;
+}
+
 function saveJob(id) {
   const wasSaved = savedJobs.has(id);
   if (wasSaved) savedJobs.delete(id);
@@ -241,6 +380,18 @@ function downloadResume() {
 }
 
 function bindEvents() {
+  $("#theme-range").addEventListener("input", (event) => {
+    applyTheme(THEME_MODES[Number(event.currentTarget.value)]);
+  });
+  $("#theme-range").addEventListener("change", (event) => {
+    const theme = THEME_MODES[Number(event.currentTarget.value)];
+    try {
+      writeStored("theme", theme);
+    } catch (error) {
+      toast(error.message);
+    }
+  });
+
   document.addEventListener("click", (event) => {
     const routeLink = event.target.closest("[data-route]");
     if (routeLink) {
@@ -292,21 +443,38 @@ function bindEvents() {
   $("#profile-form").addEventListener("submit", (event) => {
     event.preventDefault();
     const form = event.currentTarget;
-    profile.name = form.elements.name.value.trim();
-    profile.targetRole = form.elements.targetRole.value.trim();
-    profile.summary = form.elements.summary.value.trim();
-    profile.skills = form.elements.skills.value.split(",").map((skill) => skill.trim()).filter(Boolean);
-    profile.experience = form.elements.experience.value.trim();
+    const updatedProfile = {
+      name: form.elements.name.value.trim(),
+      targetRole: form.elements.targetRole.value.trim(),
+      summary: form.elements.summary.value.trim(),
+      skills: form.elements.skills.value.split(",").map((skill) => skill.trim()).filter(Boolean),
+      experience: form.elements.experience.value.trim(),
+    };
 
     try {
-      writeStored("profile", profile);
+      writeStored("profile", updatedProfile);
+      Object.assign(profile, updatedProfile);
       renderFeaturedJobs();
       renderJobs();
+      updateProfileQuality();
       $("#saved-label").textContent = "Salvo agora";
       toast("Seu perfil foi atualizado neste dispositivo.");
     } catch (error) {
       toast(error.message);
     }
+  });
+
+  $("#choose-resume-file").addEventListener("click", () => $("#resume-file").click());
+  $("#resume-file").addEventListener("change", (event) => {
+    const [file] = event.currentTarget.files;
+    if (file) stageResumeImport(file);
+    event.currentTarget.value = "";
+  });
+  $("#apply-resume-import").addEventListener("click", applyResumeImport);
+  $("#cancel-resume-import").addEventListener("click", () => {
+    pendingResumeImport = undefined;
+    $("#import-review").hidden = true;
+    $("#import-status").textContent = "Importação cancelada. Seu perfil não foi alterado.";
   });
 
   $("#download-resume").addEventListener("click", downloadResume);
@@ -318,6 +486,7 @@ function bindEvents() {
 }
 
 const startingRoute = window.location.hash.slice(1);
+applyTheme(savedTheme);
 routeTo(routeTitles[startingRoute] ? startingRoute : "inicio");
 $("#today-label").textContent = new Intl.DateTimeFormat("pt-BR", {
   weekday: "long",
@@ -325,6 +494,7 @@ $("#today-label").textContent = new Intl.DateTimeFormat("pt-BR", {
   month: "long",
 }).format(new Date()).toLocaleUpperCase("pt-BR");
 populateProfileForm();
+updateProfileQuality();
 renderFeaturedJobs();
 renderJobs();
 renderApplications();
