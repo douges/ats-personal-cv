@@ -253,6 +253,34 @@ h1 { color: #292a41; font: 700 29px/1.26 "Segoe UI", Arial, sans-serif; letter-s
 .profile-match-card > .text-button { margin-top: 6px; }
 .profile-card-note { border-top: 1px solid #eae8f3; color: #a09faf; font-size: 8px; line-height: 1.5; margin-top: 9px; padding-top: 10px; }
 
+.career-advisor-panel { margin-bottom: 15px; padding: 18px; }
+.career-advisor-panel > .panel-heading { align-items: center; gap: 12px; margin-bottom: 14px; }
+.career-advisor-options { align-items: stretch; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr); }
+.advisor-option { align-content: start; background: #faf9fd; border: 1px solid #eeedf5; border-radius: 12px; display: grid; gap: 8px; padding: 16px; }
+.advisor-option h3 { color: #414259; font: 700 11px "Segoe UI", Arial, sans-serif; margin: 0; }
+.advisor-option p { color: #898a9a; font-size: 9px; line-height: 1.55; margin: 0 0 3px; }
+.advisor-option label,
+.career-prompt-panel label { color: #696a80; font-size: 9px; font-weight: 600; }
+.advisor-option input,
+.career-prompt-panel textarea { background: #fff; border: 1px solid #e8e7ef; border-radius: 8px; color: #494a60; font: 400 10px/1.5 "Segoe UI", Arial, sans-serif; outline: 0; padding: 9px 10px; width: 100%; }
+.advisor-option input:focus,
+.career-prompt-panel textarea:focus { border-color: #a9a1e8; box-shadow: 0 0 0 3px #7f74d815; }
+.advisor-option small { color: #9293a2; font-size: 8px; }
+.advisor-option code { color: #6b60cb; font-size: 8px; }
+.advisor-option .button { justify-self: start; margin-top: 5px; }
+.advisor-divider { align-items: center; color: #9a9baa; display: flex; font-size: 8px; justify-content: center; position: relative; }
+.advisor-divider::before { background: #eeedf4; content: ""; height: 100%; left: 50%; position: absolute; width: 1px; }
+.advisor-divider span { background: #fff; border-radius: 999px; padding: 6px 4px; position: relative; }
+.advisor-privacy-note { color: #999aaa; font-size: 8px; line-height: 1.5; margin: 12px 0 0; }
+.career-advisor-status { color: #77788b; font-size: 9px; line-height: 1.5; margin-top: 10px; }
+.career-advisor-status:empty { display: none; }
+.career-prompt-panel { border-top: 1px solid #eeeff4; display: grid; gap: 8px; margin-top: 13px; padding-top: 13px; }
+.career-prompt-panel[hidden],
+.career-advisor-output[hidden] { display: none; }
+.career-prompt-panel textarea { resize: vertical; }
+.career-prompt-panel .button { justify-self: start; }
+.career-advisor-output { background: #f8f7fd; border: 1px solid #eeedf5; border-radius: 12px; color: #4e4f65; font: 400 10px/1.65 "Segoe UI", Arial, sans-serif; margin: 12px 0 0; max-height: 520px; overflow: auto; overflow-wrap: anywhere; padding: 15px; white-space: pre-wrap; }
+
 .resume-layout { align-items: start; display: grid; gap: 16px; grid-template-columns: minmax(0, 1.45fr) minmax(260px, .85fr); }
 .resume-import-card { margin-bottom: 15px; padding: 16px 18px; }
 .resume-import-top { align-items: center; display: flex; gap: 12px; }
@@ -400,6 +428,9 @@ h1 { color: #292a41; font: 700 29px/1.26 "Segoe UI", Arial, sans-serif; letter-s
   .stat-card { padding: 11px; }
   .stat-change, .stat-note { font-size: 7px; }
   .dashboard-grid, .resume-layout, .jobs-layout { grid-template-columns: 1fr; }
+  .career-advisor-options { grid-template-columns: 1fr; }
+  .advisor-divider { min-height: 18px; }
+  .advisor-divider::before { height: 1px; left: 0; top: 50%; width: 100%; }
   .profile-match-card { order: -1; }
   .tracker-summary { grid-template-columns: repeat(2, 1fr); }
   .page-footer { align-items: flex-start; flex-direction: column; gap: 8px; }
@@ -440,6 +471,9 @@ h1 { color: #292a41; font: 700 29px/1.26 "Segoe UI", Arial, sans-serif; letter-s
   .tracker-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tracker-panel .panel-heading { flex-wrap: wrap; gap: 8px; }
   .jobs-main { min-width: 0; }
+  .career-advisor-panel { padding: 14px; }
+  .career-advisor-panel > .panel-heading { align-items: flex-start; flex-wrap: wrap; }
+  .advisor-option .button, .career-prompt-panel .button { justify-self: stretch; width: 100%; }
   .jobs-toolbar { flex-wrap: wrap; gap: 7px; }
   .jobs-toolbar label { min-width: 0; }
   .jobs-toolbar select { max-width: 105px; }
@@ -539,10 +573,26 @@ html[data-theme="gray"] .sidebar-tip,
 html[data-theme="gray"] .next-step-card,
 html[data-theme="gray"] .profile-match-card,
 html[data-theme="gray"] .match-explainer,
+html[data-theme="gray"] .advisor-option,
+html[data-theme="gray"] .career-advisor-output,
 html[data-theme="dark"] .sidebar-tip,
 html[data-theme="dark"] .next-step-card,
 html[data-theme="dark"] .profile-match-card,
-html[data-theme="dark"] .match-explainer { background-image: none; }
+html[data-theme="dark"] .match-explainer,
+html[data-theme="dark"] .advisor-option,
+html[data-theme="dark"] .career-advisor-output { background-image: none; }
+html[data-theme="gray"] .advisor-option,
+html[data-theme="dark"] .advisor-option { background: var(--theme-soft); border-color: var(--theme-border); }
+html[data-theme="gray"] .career-advisor-output,
+html[data-theme="dark"] .career-advisor-output { background: var(--theme-soft); border-color: var(--theme-border); color: var(--theme-text); }
+html[data-theme="gray"] .advisor-divider,
+html[data-theme="dark"] .advisor-divider,
+html[data-theme="gray"] .career-advisor-status,
+html[data-theme="dark"] .career-advisor-status { color: var(--theme-muted); }
+html[data-theme="gray"] .advisor-divider::before,
+html[data-theme="dark"] .advisor-divider::before { background: var(--theme-border); }
+html[data-theme="gray"] .advisor-divider span,
+html[data-theme="dark"] .advisor-divider span { background: var(--theme-surface); }
 html[data-theme="gray"] .nav-link,
 html[data-theme="dark"] .nav-link { color: var(--theme-muted); }
 html[data-theme="gray"] .nav-link.active,
@@ -579,6 +629,8 @@ html[data-theme="gray"] #profile-form input,
 html[data-theme="gray"] #profile-form textarea,
 html[data-theme="gray"] .import-fields input[type="text"],
 html[data-theme="gray"] .import-fields textarea,
+html[data-theme="gray"] .advisor-option input,
+html[data-theme="gray"] .career-prompt-panel textarea,
 html[data-theme="gray"] .save-job,
 html[data-theme="gray"] .info-button,
 html[data-theme="gray"] .copy-icon,
@@ -586,7 +638,9 @@ html[data-theme="gray"] .remove-application,
 html[data-theme="dark"] #profile-form input,
 html[data-theme="dark"] #profile-form textarea,
 html[data-theme="dark"] .import-fields input[type="text"],
-html[data-theme="dark"] .import-fields textarea { background: var(--theme-field); border-color: var(--theme-border); color: var(--theme-text); }
+html[data-theme="dark"] .import-fields textarea,
+html[data-theme="dark"] .advisor-option input,
+html[data-theme="dark"] .career-prompt-panel textarea { background: var(--theme-field); border-color: var(--theme-border); color: var(--theme-text); }
 html[data-theme="dark"] .save-job,
 html[data-theme="dark"] .info-button { background: var(--theme-surface); border-color: var(--theme-border); color: var(--theme-text); }
 html[data-theme="gray"] .copy-icon,

@@ -1,4 +1,5 @@
 import { initialProfile, jobs } from "./data.js";
+import { buildCareerAdvisorPrompt, requestOllamaCareerAdvice } from "./career-advisor.js";
 import { searchJobs } from "./matching.js";
 import { readResumeFile } from "./resume-import.js";
 import { readStored, writeStored } from "./storage.js";
@@ -179,6 +180,53 @@ function populateProfileForm() {
   form.elements.summary.value = profile.summary;
   form.elements.skills.value = profile.skills.join(", ");
   form.elements.experience.value = profile.experience;
+}
+
+function getCareerAdvisorProfile() {
+  const form = $("#profile-form");
+  return {
+    targetRole: form.elements.targetRole.value,
+    summary: form.elements.summary.value,
+    skills: form.elements.skills.value
+      .split(/[,\n;•|]/)
+      .map((skill) => skill.trim())
+      .filter(Boolean),
+    experience: form.elements.experience.value,
+  };
+}
+
+async function analyzeProfileWithOllama(event) {
+  event.preventDefault();
+  const button = $("#analyze-with-ollama");
+  const status = $("#career-advisor-status");
+  const output = $("#career-advisor-output");
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 120_000);
+
+  button.disabled = true;
+  $("#career-prompt-panel").hidden = true;
+  output.hidden = true;
+  status.textContent = "Analisando seu perfil com o modelo local. Isso pode levar alguns instantes...";
+
+  try {
+    const advice = await requestOllamaCareerAdvice({
+      profile: getCareerAdvisorProfile(),
+      model: $("#ollama-model").value,
+      signal: controller.signal,
+    });
+    output.textContent = advice;
+    output.hidden = false;
+    status.textContent = "Análise pronta. Revise as sugestões e confirme os fatos antes de atualizar seu perfil.";
+  } catch (error) {
+    console.error("Não foi possível gerar sugestões com o Ollama.", error);
+    status.textContent =
+      error.name === "AbortError"
+        ? "O modelo excedeu o tempo de espera. Tente novamente ou escolha um modelo local menor."
+        : error.message || "Não foi possível analisar o perfil.";
+  } finally {
+    window.clearTimeout(timeoutId);
+    button.disabled = false;
+  }
 }
 
 function updateProfileQuality(source = profile) {
@@ -380,6 +428,18 @@ function downloadResume() {
 }
 
 function bindEvents() {
+  $("#ollama-advisor-form").addEventListener("submit", analyzeProfileWithOllama);
+  $("#prepare-career-prompt").addEventListener("click", () => {
+    $("#career-advisor-prompt").value = buildCareerAdvisorPrompt(getCareerAdvisorProfile());
+    $("#career-advisor-output").hidden = true;
+    $("#career-prompt-panel").hidden = false;
+    $("#career-advisor-status").textContent =
+      "Prompt preparado. Copie e cole no Claude, Gemini ou em outro agente pessoal.";
+  });
+  $("#copy-career-prompt").addEventListener("click", () => {
+    copyText($("#career-advisor-prompt").value);
+  });
+
   $("#theme-range").addEventListener("input", (event) => {
     applyTheme(THEME_MODES[Number(event.currentTarget.value)]);
   });

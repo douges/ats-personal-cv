@@ -300,6 +300,36 @@ Criei e documentei um design system usado por 4 squads.</textarea></label>
             <h1>Presença profissional<span class="period">.</span></h1>
             <p>Sugestões para comunicar seu valor com autenticidade, no seu ritmo.</p>
           </div>
+          <section class="panel career-advisor-panel" aria-labelledby="career-advisor-title">
+            <div class="panel-heading">
+              <div><h2 id="career-advisor-title">Copiloto especialista em RH</h2><p>Análise personalizada para sua especialidade, com sugestões revisáveis para fortalecer seu perfil.</p></div>
+              <span class="review-badge">IA COM REVISÃO HUMANA</span>
+            </div>
+            <div class="career-advisor-options">
+              <form id="ollama-advisor-form" class="advisor-option">
+                <h3>Usar Ollama local</h3>
+                <p>Seu perfil vai ao Ollama neste computador. Use um modelo local; modelos de nuvem podem transmitir dados.</p>
+                <label for="ollama-model">Modelo instalado no Ollama</label>
+                <input id="ollama-model" name="model" type="text" value="llama3.2" required />
+                <small>Endpoint local: <code>http://127.0.0.1:11434</code></small>
+                <button id="analyze-with-ollama" class="button button-primary" type="submit">Analisar meu perfil <span>→</span></button>
+              </form>
+              <div class="advisor-divider" aria-hidden="true"><span>ou</span></div>
+              <div class="advisor-option">
+                <h3>Usar meu agente pessoal</h3>
+                <p>Prepare um prompt para colar no Claude, Gemini, ChatGPT ou outro agente.</p>
+                <button id="prepare-career-prompt" class="button button-soft" type="button">Preparar prompt <span>↗</span></button>
+              </div>
+            </div>
+            <p class="advisor-privacy-note">Os campos de nome e contato ficam fora do contexto. Revise também o texto livre e evite dados pessoais desnecessários.</p>
+            <div id="career-advisor-status" class="career-advisor-status" role="status" aria-live="polite"></div>
+            <section id="career-prompt-panel" class="career-prompt-panel" aria-label="Prompt para agente pessoal" hidden>
+              <label for="career-advisor-prompt">Prompt com seu perfil — confira antes de colar no agente escolhido</label>
+              <textarea id="career-advisor-prompt" rows="8" readonly></textarea>
+              <button id="copy-career-prompt" class="button button-soft" type="button">Copiar prompt</button>
+            </section>
+            <pre id="career-advisor-output" class="career-advisor-output" aria-label="Sugestões do agente" hidden></pre>
+          </section>
           <div class="presence-grid">
             <section class="panel profile-review">
               <div class="panel-heading"><div><h2>Uma nova perspectiva para seu perfil</h2><p>Recomendações com base nas informações que você adicionou.</p></div><span class="review-badge">3 IDEIAS</span></div>
