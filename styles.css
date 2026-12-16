@@ -253,6 +253,29 @@ h1 { color: #292a41; font: 700 29px/1.26 "Segoe UI", Arial, sans-serif; letter-s
 .profile-match-card > .text-button { margin-top: 6px; }
 .profile-card-note { border-top: 1px solid #eae8f3; color: #a09faf; font-size: 8px; line-height: 1.5; margin-top: 9px; padding-top: 10px; }
 
+.application-kit { margin-bottom: 17px; padding: 18px; }
+.application-kit > .panel-heading { align-items: flex-start; gap: 12px; }
+.application-kit-form { display: grid; gap: 12px; }
+.application-kit-form label { color: #696a80; display: grid; font-size: 9px; font-weight: 600; gap: 6px; min-width: 0; }
+.application-kit-form label small { color: #999aaa; font-size: 8px; font-weight: 400; }
+.application-kit-form input,
+.application-kit-form textarea,
+.application-kit-form select { background: #fcfcfe; border: 1px solid #e9e9f0; border-radius: 7px; color: #494a60; font: 400 10px/1.5 "Segoe UI", Arial, sans-serif; outline: 0; padding: 9px 10px; width: 100%; }
+.application-kit-form input:focus,
+.application-kit-form textarea:focus,
+.application-kit-form select:focus { border-color: #a9a1e8; box-shadow: 0 0 0 3px #7f74d815; }
+.application-kit-form textarea { min-height: 105px; resize: vertical; }
+.application-kit-actions,
+.application-kit-links { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; }
+.application-kit-actions > label { margin-left: auto; }
+.application-kit-actions > select { max-width: 220px; }
+.application-kit-links { border-top: 1px solid #f0f0f5; margin-top: 13px; padding-top: 13px; }
+.application-kit-links a { text-decoration: none; }
+.application-kit-links button:disabled { cursor: not-allowed; opacity: .55; }
+.application-kit-note { color: #999aaa; font-size: 8px; line-height: 1.55; margin: 11px 0 0; }
+.application-copy-button { margin-top: 9px; }
+.application-copy-button[hidden] { display: none; }
+
 .career-advisor-panel { margin-bottom: 15px; padding: 18px; }
 .career-advisor-panel > .panel-heading { align-items: center; gap: 12px; margin-bottom: 14px; }
 .career-advisor-options { align-items: stretch; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr); }
@@ -474,6 +497,12 @@ h1 { color: #292a41; font: 700 29px/1.26 "Segoe UI", Arial, sans-serif; letter-s
   .career-advisor-panel { padding: 14px; }
   .career-advisor-panel > .panel-heading { align-items: flex-start; flex-wrap: wrap; }
   .advisor-option .button, .career-prompt-panel .button { justify-self: stretch; width: 100%; }
+  .application-kit { padding: 14px; }
+  .application-kit-actions > button,
+  .application-kit-links > button,
+  .application-kit-links > a { flex: 1 1 100%; justify-content: center; }
+  .application-kit-actions > label { margin-left: 0; }
+  .application-kit-actions > select { max-width: none; }
   .jobs-toolbar { flex-wrap: wrap; gap: 7px; }
   .jobs-toolbar label { min-width: 0; }
   .jobs-toolbar select { max-width: 105px; }
@@ -627,6 +656,9 @@ html[data-theme="gray"] .job-search-bar input::placeholder,
 html[data-theme="dark"] .job-search-bar input::placeholder { color: var(--theme-muted); }
 html[data-theme="gray"] #profile-form input,
 html[data-theme="gray"] #profile-form textarea,
+html[data-theme="gray"] .application-kit-form input,
+html[data-theme="gray"] .application-kit-form textarea,
+html[data-theme="gray"] .application-kit-form select,
 html[data-theme="gray"] .import-fields input[type="text"],
 html[data-theme="gray"] .import-fields textarea,
 html[data-theme="gray"] .advisor-option input,
@@ -637,6 +669,9 @@ html[data-theme="gray"] .copy-icon,
 html[data-theme="gray"] .remove-application,
 html[data-theme="dark"] #profile-form input,
 html[data-theme="dark"] #profile-form textarea,
+html[data-theme="dark"] .application-kit-form input,
+html[data-theme="dark"] .application-kit-form textarea,
+html[data-theme="dark"] .application-kit-form select,
 html[data-theme="dark"] .import-fields input[type="text"],
 html[data-theme="dark"] .import-fields textarea,
 html[data-theme="dark"] .advisor-option input,

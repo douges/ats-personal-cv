@@ -192,6 +192,43 @@
             <button id="clear-filters" class="button button-soft" type="button">Limpar filtros</button>
           </div>
           <div class="match-explainer"><span class="match-sparkle">✦</span><span><strong>Compatibilidade explicável</strong> — estimativa baseada nas competências e preferências do seu perfil. Não é uma nota de ATS.</span><button class="info-button" type="button" aria-label="Sobre a compatibilidade" title="A porcentagem usa habilidades correspondentes e preferências de localidade. Confira cada requisito na descrição original.">i</button></div>
+          <section class="panel application-kit" aria-labelledby="application-kit-title">
+            <div class="panel-heading">
+              <div><h2 id="application-kit-title">Kit de candidatura para qualquer plataforma</h2><p>Use uma vaga pública do LinkedIn, Gupy ou outro ATS para preparar materiais alinhados ao seu histórico.</p></div>
+              <span class="review-badge">VOCÊ REVISA E ENVIA</span>
+            </div>
+            <form id="application-kit-form" class="application-kit-form" novalidate>
+              <div class="form-row">
+                <label for="application-role">Cargo da vaga<input id="application-role" type="text" placeholder="Ex.: Product Designer Sênior" /></label>
+                <label for="application-company">Empresa<input id="application-company" type="text" placeholder="Ex.: Empresa" /></label>
+              </div>
+              <label for="application-url">Link oficial da candidatura <small>(opcional; precisa começar com https://)</small><input id="application-url" type="url" inputmode="url" placeholder="https://..." /></label>
+              <label for="application-description">Descrição da vaga<textarea id="application-description" rows="5" placeholder="Cole os requisitos e responsabilidades da vaga. Remova qualquer informação pessoal desnecessária."></textarea></label>
+              <div class="application-kit-actions">
+                <button id="tailor-linkedin-profile" class="button button-primary" type="button">Adequar perfil LinkedIn <span>→</span></button>
+                <button id="generate-cover-letter" class="button button-soft" type="button">Criar carta de apresentação</button>
+                <label for="application-prompt-task">Agente externo</label>
+                <select id="application-prompt-task" aria-label="Tipo de conteúdo para o agente externo">
+                  <option value="linkedin">Perfil LinkedIn e experiências</option>
+                  <option value="cover-letter">Carta de apresentação</option>
+                </select>
+                <button id="prepare-application-prompt" class="button button-soft" type="button">Preparar prompt</button>
+              </div>
+            </form>
+            <div class="application-kit-links">
+              <a id="linkedin-people-search" class="button button-soft" href="https://www.linkedin.com/search/results/people/" target="_blank" rel="noopener noreferrer">Buscar conexões no LinkedIn ↗</a>
+              <button id="open-application-link" class="button button-soft" type="button" disabled>Abrir candidatura oficial ↗</button>
+            </div>
+            <p class="application-kit-note">Login OAuth do LinkedIn ainda não está ativado; exige backend e app aprovado. A busca abre o LinkedIn sem ler sua conta ou rede. A Trilha abre o link oficial da candidatura, mas você revisa e confirma cada envio. Descrição e perfil só são enviados ao Ollama local quando você pede uma geração.</p>
+            <div id="application-kit-status" class="career-advisor-status" role="status" aria-live="polite"></div>
+            <pre id="application-kit-output" class="career-advisor-output" aria-label="Material de candidatura gerado" hidden></pre>
+            <button id="copy-application-kit-output" class="button button-soft application-copy-button" type="button" hidden>Copiar material</button>
+            <section id="application-prompt-panel" class="career-prompt-panel" aria-label="Prompt para agente externo" hidden>
+              <label for="application-prompt">Prompt com perfil e vaga — confira antes de colar no agente escolhido</label>
+              <textarea id="application-prompt" rows="8" readonly></textarea>
+              <button id="copy-application-prompt" class="button button-soft" type="button">Copiar prompt</button>
+            </section>
+          </section>
           <div class="jobs-layout">
             <div class="jobs-main">
               <div class="jobs-toolbar"><span id="job-results-label">12 oportunidades encontradas</span><label>Ordenar por <select id="sort-jobs" aria-label="Ordenar vagas"><option value="match">Mais compatíveis</option><option value="recent">Mais recentes</option></select></label></div>

@@ -229,6 +229,90 @@ async function analyzeProfileWithOllama(event) {
   }
 }
 
+function getApplicationVacancy() {
+  return {
+    role: $("#application-role").value.trim(),
+    company: $("#application-company").value.trim(),
+    description: $("#application-description").value.trim(),
+  };
+}
+
+function updateApplicationLinks() {
+  const vacancy = getApplicationVacancy();
+  const keywords = [vacancy.role || profile.targetRole, vacancy.company].filter(Boolean).join(" ");
+  const searchUrl = new URL("https://www.linkedin.com/search/results/people/");
+  if (keywords) searchUrl.searchParams.set("keywords", keywords);
+  $("#linkedin-people-search").href = searchUrl.toString();
+
+  const applicationButton = $("#open-application-link");
+  const rawUrl = $("#application-url").value.trim();
+  let validUrl;
+  try {
+    const parsedUrl = new URL(rawUrl);
+    if (parsedUrl.protocol === "https:") validUrl = parsedUrl;
+  } catch {
+    validUrl = undefined;
+  }
+  applicationButton.disabled = !validUrl;
+}
+
+async function generateApplicationMaterial(task) {
+  const vacancy = getApplicationVacancy();
+  const status = $("#application-kit-status");
+  const output = $("#application-kit-output");
+  if (!vacancy.description) {
+    status.textContent = "Cole a descrição da vaga para preparar um material específico.";
+    return;
+  }
+
+  const buttons = $$("#application-kit-form button");
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 120_000);
+  buttons.forEach((button) => {
+    button.disabled = true;
+  });
+  $("#application-prompt-panel").hidden = true;
+  $("#copy-application-kit-output").hidden = true;
+  output.hidden = true;
+  status.textContent = "Preparando o material com o modelo local. Isso pode levar alguns instantes...";
+
+  try {
+    const material = await requestOllamaCareerAdvice({
+      profile: getCareerAdvisorProfile(),
+      vacancy,
+      task,
+      model: $("#ollama-model").value,
+      signal: controller.signal,
+    });
+    output.textContent = material;
+    output.hidden = false;
+    $("#copy-application-kit-output").hidden = false;
+    status.textContent = "Material pronto. Revise fatos, tom e requisitos antes de usar.";
+  } catch (error) {
+    console.error("Não foi possível preparar o material da candidatura.", error);
+    status.textContent =
+      error.name === "AbortError"
+        ? "O modelo excedeu o tempo de espera. Tente novamente ou escolha um modelo local menor."
+        : error.message || "Não foi possível preparar o material.";
+  } finally {
+    window.clearTimeout(timeoutId);
+    buttons.forEach((button) => {
+      button.disabled = false;
+    });
+  }
+}
+
+function openOfficialApplication() {
+  const rawUrl = $("#application-url").value.trim();
+  try {
+    const url = new URL(rawUrl);
+    if (url.protocol !== "https:") throw new TypeError("Use o endereço HTTPS da vaga.");
+    window.open(url.toString(), "_blank", "noopener,noreferrer");
+  } catch (error) {
+    toast(error.message || "Informe um link HTTPS válido da vaga.");
+  }
+}
+
 function updateProfileQuality(source = profile) {
   const checks = {
     identity: Boolean(source.name.trim() && source.targetRole.trim()),
@@ -439,6 +523,42 @@ function bindEvents() {
   $("#copy-career-prompt").addEventListener("click", () => {
     copyText($("#career-advisor-prompt").value);
   });
+  $("#application-role").value = profile.targetRole;
+  updateApplicationLinks();
+  $("#application-role").addEventListener("input", updateApplicationLinks);
+  $("#application-company").addEventListener("input", updateApplicationLinks);
+  $("#application-url").addEventListener("input", updateApplicationLinks);
+  $("#tailor-linkedin-profile").addEventListener("click", () => {
+    generateApplicationMaterial("linkedin");
+  });
+  $("#generate-cover-letter").addEventListener("click", () => {
+    generateApplicationMaterial("cover-letter");
+  });
+  $("#prepare-application-prompt").addEventListener("click", () => {
+    const vacancy = getApplicationVacancy();
+    if (!vacancy.description) {
+      $("#application-kit-status").textContent =
+        "Cole a descrição da vaga para preparar um prompt específico.";
+      return;
+    }
+
+    $("#application-prompt").value = buildCareerAdvisorPrompt(getCareerAdvisorProfile(), {
+      task: $("#application-prompt-task").value,
+      vacancy,
+    });
+    $("#application-kit-output").hidden = true;
+    $("#copy-application-kit-output").hidden = true;
+    $("#application-prompt-panel").hidden = false;
+    $("#application-kit-status").textContent =
+      "Prompt preparado. Revise e cole manualmente no agente escolhido.";
+  });
+  $("#copy-application-prompt").addEventListener("click", () => {
+    copyText($("#application-prompt").value);
+  });
+  $("#copy-application-kit-output").addEventListener("click", () => {
+    copyText($("#application-kit-output").textContent);
+  });
+  $("#open-application-link").addEventListener("click", openOfficialApplication);
 
   $("#theme-range").addEventListener("input", (event) => {
     applyTheme(THEME_MODES[Number(event.currentTarget.value)]);
