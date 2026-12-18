@@ -4,7 +4,22 @@ Protótipo local de um copiloto de carreira para organizar currículos, comparar
 
 ## Executar
 
-Abra `index.html` em um navegador moderno. O protótipo não exige instalação de pacotes nem servidor.
+No Windows, com Python instalado, execute na raiz do projeto:
+
+```powershell
+.\run-local.ps1
+```
+
+O script cria o ambiente virtual `.venv` na primeira execução e inicia o servidor estático usando apenas a biblioteca padrão do Python, sem instalar dependências. Abra `http://127.0.0.1:8000` no navegador e use `Ctrl+C` no terminal para encerrar.
+
+Para criar o ambiente antes de iniciar o servidor:
+
+```powershell
+python -m venv .venv
+.\run-local.ps1
+```
+
+O diretório `.venv` é local e não deve ser enviado ao Git.
 
 ## O que já funciona
 
@@ -54,10 +69,10 @@ Há duas formas de usar:
    ollama pull llama3.2
    ```
 
-3. Na raiz do projeto, sirva a aplicação em uma origem local:
+3. Na raiz do projeto, inicie o servidor local:
 
    ```powershell
-   python -m http.server 8000 --bind 127.0.0.1
+   .\run-local.ps1
    ```
 
 4. Abra `http://127.0.0.1:8000`, acesse **Presença profissional**, confira o nome do modelo e clique em **Analisar meu perfil**. O nome do modelo pode ser trocado por outro já instalado.
